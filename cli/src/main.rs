@@ -3,6 +3,7 @@ use std::io::IsTerminal;
 use clap::Parser;
 use svctl_cli::{
     commands::{App, ConfigCommands, TopCommands, UserCommands, WatchtowerCommands},
+    config,
     exec::ExecOptions,
     user, watchtower,
 };
@@ -20,8 +21,10 @@ fn main() {
     let app = App::parse();
     let mut config = get_default_config();
 
-    if let Some(config_path) = app.config.as_deref() {
-        config = read_config(config_path).unwrap_or_else(|err| panic!("invalid config: {err}"));
+    if false {
+        if let Some(config_path) = app.config.as_deref() {
+            config = read_config(config_path).expect("invalid config");
+        }
     }
 
     let exec_options = ExecOptions {
@@ -33,8 +36,10 @@ fn main() {
     let _ = match &app.command {
         Some(TopCommands::Config { command }) => match &command {
             Some(ConfigCommands::Show {}) => {
-                println!("config! {:#?}", config);
-                println!("{:?}", config);
+                config::show(&config);
+            }
+            Some(ConfigCommands::Create { output }) => {
+                config::create(output);
             }
             None => {}
         },
@@ -44,16 +49,27 @@ fn main() {
                 println!("{:?}", config);
             }
             Some(UserCommands::Install {}) => {
-                let _ = user::install(
-                    &exec_options,
-                    config.user.as_ref().expect("user config is required"),
-                );
+                let machine = config
+                    .machines
+                    .get(0)
+                    .expect("at least one machine config is required");
+
+                let _ = user::install(&exec_options, &machine.username);
             }
             None => {}
         },
         Some(TopCommands::Watchtower { command }) => match &command {
             Some(WatchtowerCommands::Install {}) => {
-                watchtower::install(&exec_options, config.machines.get(0))
+                let machine = config
+                    .machines
+                    .get(0)
+                    .expect("at least one machine config is required");
+
+                let watchtower = machine
+                    .watchtower
+                    .as_ref()
+                    .expect("watchtower configuration not present");
+                watchtower::install(&exec_options, machine, &watchtower)
                     .unwrap_or_else(|err| panic!("failed: {:#?}", err));
             }
             None => {}

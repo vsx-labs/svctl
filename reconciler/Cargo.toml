@@ -1,0 +1,12 @@
+[package]
+name = "reconciler"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+async-trait = "0.1.83"
+petgraph = "0.6.5"
+serde.workspace = true
+ssh2 = "0.9.4"
+thiserror.workspace = true
+tokio = "1.42.0"

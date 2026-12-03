@@ -43,6 +43,11 @@ pub enum TopCommands {
 pub enum ConfigCommands {
     /// show the current config
     Show {},
+    /// create a new config
+    Create {
+        #[arg(short, long, value_name = "FILE")]
+        output: Option<PathBuf>,
+    },
 }
 
 #[derive(Subcommand)]

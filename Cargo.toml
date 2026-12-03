@@ -1,6 +1,6 @@
 
 [workspace]
-members = ["proto", "cli"]
+members = ["proto", "cli", "reconciler"]
 resolver = "2"
 
 [workspace.package]
@@ -21,3 +21,4 @@ prost-build = "0.13.4"
 serde = "1.0"
 syntect = "5.2.0"
 lazy_static = "1.5.0"
+pretty_assertions = "1.4.1"
